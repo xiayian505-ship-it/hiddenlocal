@@ -1,8 +1,8 @@
 /* 2026.12 Google Maps 查核：頭份、竹南，開店時間嚴格早於 17:00。
- * 保留地址、電話及每週營業時間齊全的 39 間門市；資料以店家公告為準。
+ * 保留地址、電話及每週營業時間齊全的 40 間門市；資料以店家公告為準。
  * 以不同地址區分分店，並依鄉鎮排列。 */
 const HIDDEN_LOCAL_FRIEDGRILL = [
-  // 頭份市（23）
+  // 頭份市（24）
   {id:'toufen-friedchicken', group:'toufen', name:'頭份炸雞', address:'苗栗縣頭份市建國路63號', phone:'0960-971524', hours:['每日 11:00–21:30'], closed:'無固定公休日', map:'RqMbiM8rGqmYKo86A'},
   {id:'antai', group:'toufen', name:'安泰炸雞翅', address:'苗栗縣頭份市東庄里自強路112巷351號', phone:'037-687596', hours:['每日 14:30–19:30'], closed:'無固定公休日', map:'M6Vd85k8FXzCq8XF7'},
   {id:'yipingdi', group:'toufen', name:'一坪地雞排頭份店', address:'苗栗縣頭份市中華路1080號', phone:'037-692096', hours:['週一、週三至週日 11:00–17:00'], closed:'週二', map:'KGfiW1wsPdYnamR49'},
@@ -26,6 +26,7 @@ const HIDDEN_LOCAL_FRIEDGRILL = [
   {id:'pangpangji', group:'toufen', name:'胖胖雞', address:'苗栗縣頭份市文化里文化街59號', phone:'037-669139', hours:['週一、週四、週五 16:00–23:00','週六、週日 16:00–翌日00:00'], closed:'週二、週三', map:'NSLsyBYvh5Lj3Tz17'},
   {id:'xinchuanmenzi', group:'toufen', name:'新串門子燒烤炸物 & 煎餅果子', address:'苗栗縣頭份市中興里信義路298號', phone:'0900-424419', hours:['週三至週日 16:00–翌日00:00'], closed:'週一、週二', map:'CBJ1oDKpi89ARhE6A'},
   {id:'yuanbao', group:'toufen', name:'圓寶香雞排', address:'苗栗縣頭份市新華里中正一路403號', phone:'0977-234218', hours:['週一至週五 15:00–23:00','週六、週日 16:00–23:00'], closed:'無固定公休日', map:'o14zyynXMZNDB6Nb9'},
+  {id:'milu-toufen', group:'toufen', name:'迷路炸物店－苗栗頭份店', address:'苗栗縣頭份市忠孝里信東路125-1號', phone:'0906-953317', hours:['每日 15:30–翌日01:00'], closed:'無固定公休日', map:'mw3r1nbbuBBZDQnp7'},
 
   // 竹南鎮（16）
   {id:'zhunan-friedchicken', group:'zhunan', name:'竹南炸雞（前竹南正騰和）', address:'苗栗縣竹南鎮照南里光復路168號', phone:'0910-378992', hours:['每日 11:00–21:00'], closed:'無固定公休日', map:'wMjidanfL1YYYXhH7'},
