@@ -91,7 +91,7 @@ function clearActiveCounty() {
 
   countyElements.forEach((countyElement) => {
     countyElement.classList.remove('is-active');
-    countyElement.setAttribute('aria-pressed', 'false');
+    if (countyElement.getAttribute('role') === 'button') countyElement.setAttribute('aria-pressed', 'false');
   });
 
   activeCountyElement = null;
@@ -106,7 +106,7 @@ function setActiveCounty(countyElement) {
     const isCurrentCounty = element === countyElement;
 
     element.classList.toggle('is-active', isCurrentCounty);
-    element.setAttribute('aria-pressed', String(isCurrentCounty));
+    if (element.getAttribute('role') === 'button') element.setAttribute('aria-pressed', String(isCurrentCounty));
   });
 
   activeCountyElement = countyElement;
@@ -126,8 +126,17 @@ function toggleCounty(countyElement) {
   setActiveCounty(countyElement);
 }
 
+function activateCounty(countyElement) {
+  // 苗栗縣已有專題頁；其餘縣市保留原本的地圖互動。
+  if (countyElement.dataset.code === '10005') {
+    window.location.href = './Miaoli/index.html';
+    return;
+  }
+  toggleCounty(countyElement);
+}
+
 function handleCountyClick(event) {
-  toggleCounty(event.currentTarget);
+  activateCounty(event.currentTarget);
 }
 
 function handleCountyKeydown(event) {
@@ -136,16 +145,21 @@ function handleCountyKeydown(event) {
   }
 
   event.preventDefault();
-  toggleCounty(event.currentTarget);
+  activateCounty(event.currentTarget);
 }
 
 function prepareCounty(countyElement) {
   const countyName = countyElement.dataset.name || '未命名縣市';
 
   countyElement.setAttribute('tabindex', '0');
-  countyElement.setAttribute('role', 'button');
-  countyElement.setAttribute('aria-label', countyName);
-  countyElement.setAttribute('aria-pressed', 'false');
+  if (countyElement.dataset.code === '10005') {
+    countyElement.setAttribute('role', 'link');
+    countyElement.setAttribute('aria-label', countyName + '美食專題');
+  } else {
+    countyElement.setAttribute('role', 'button');
+    countyElement.setAttribute('aria-label', countyName);
+    countyElement.setAttribute('aria-pressed', 'false');
+  }
 
   countyElement.addEventListener('click', handleCountyClick);
   countyElement.addEventListener('keydown', handleCountyKeydown);
