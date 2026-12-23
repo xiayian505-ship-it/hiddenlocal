@@ -3,6 +3,12 @@
 const MAP_SVG_URL = 'https://img.stillnessbyslowly.com/i/2pivysp5ve-20261026135847.svg';
 const FALLBACK_SVG_URL = './taiwan_counties.svg';
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+const XLINK_NAMESPACE = 'http://www.w3.org/1999/xlink';
+
+// 有專題頁的縣市才顯示進入箭頭；日後只要增加對應路徑即可。
+const COUNTY_PAGE_LINKS = {
+  '10005': './Miaoli/index.html'
+};
 
 // 名稱直接放在對應縣市圖形上。部分縣市形狀狹長或包含離島，
 // 因此明確指定位置，避免單純使用外框中心而落在縣市外面。
@@ -38,6 +44,7 @@ const countyAnnouncement = document.getElementById('county-announcement');
 
 let countyElements = [];
 let activeCountyElement = null;
+let activeCountyLink = null;
 let initialCountyOrder = [];
 
 function announceCounty(countyName) {
@@ -46,6 +53,10 @@ function announceCounty(countyName) {
 }
 
 function removeActiveCountyLabel() {
+  // 箭頭是縣市圖層中的獨立連結，而非巢狀在可點選的縣市按鈕內。
+  activeCountyLink?.remove();
+  activeCountyLink = null;
+
   if (!activeCountyElement) {
     return;
   }
@@ -72,6 +83,45 @@ function showCountyLabel(countyElement) {
 
   // 放在縣市圖形的最後面，名稱會跟著被選中的縣市一起浮起。
   countyElement.appendChild(label);
+}
+
+function showCountyLink(countyElement) {
+  const countyCode = countyElement.dataset.code;
+  const page = COUNTY_PAGE_LINKS[countyCode];
+  const position = COUNTY_LABEL_POSITIONS[countyCode];
+
+  if (!page || !position) return;
+
+  const link = document.createElementNS(SVG_NAMESPACE, 'a');
+  link.classList.add('county-enter-link');
+  link.setAttribute('href', page);
+  link.setAttributeNS(XLINK_NAMESPACE, 'xlink:href', page);
+  link.setAttribute('tabindex', '0');
+  link.setAttribute('role', 'link');
+  link.setAttribute('aria-label', '進入' + countyElement.dataset.name + '專題');
+  // 和浮起後的縣市名稱並排；保留較大的透明觸控區。
+  link.setAttribute('transform', 'translate(' + (position[0] + 105) + ' ' + (position[1] - 16) + ')');
+
+  const hit = document.createElementNS(SVG_NAMESPACE, 'rect');
+  hit.classList.add('county-enter-hit');
+  hit.setAttribute('x', '-54');
+  hit.setAttribute('y', '-54');
+  hit.setAttribute('width', '108');
+  hit.setAttribute('height', '108');
+  hit.setAttribute('rx', '20');
+
+  const circle = document.createElementNS(SVG_NAMESPACE, 'circle');
+  circle.classList.add('county-enter-circle');
+  circle.setAttribute('r', '26');
+
+  const arrow = document.createElementNS(SVG_NAMESPACE, 'path');
+  arrow.classList.add('county-enter-arrow');
+  arrow.setAttribute('d', 'M -11 0 H 11 M 2 -9 L 11 0 L 2 9');
+
+  link.append(hit, circle, arrow);
+  // 作為獨立連結置於選中縣市上方，不觸發縣市的 click/keydown。
+  countyElement.parentNode.appendChild(link);
+  activeCountyLink = link;
 }
 
 function restoreCountyOrder() {
@@ -114,7 +164,9 @@ function setActiveCounty(countyElement) {
   // 把選中的縣市移到 SVG 最上層，浮起時才不會被鄰縣擋住。
   countyElement.parentNode.appendChild(countyElement);
   showCountyLabel(countyElement);
-  announceCounty(countyElement.dataset.name || '');
+  showCountyLink(countyElement);
+  announceCounty((countyElement.dataset.name || '') +
+    (activeCountyLink ? '，已選取。可點選箭頭進入專題。' : ''));
 }
 
 function toggleCounty(countyElement) {
@@ -127,11 +179,7 @@ function toggleCounty(countyElement) {
 }
 
 function activateCounty(countyElement) {
-  // 苗栗縣已有專題頁；其餘縣市保留原本的地圖互動。
-  if (countyElement.dataset.code === '10005') {
-    window.location.href = './Miaoli/index.html';
-    return;
-  }
+  // 所有縣市一致：點選只切換浮起狀態，箭頭才負責連結。
   toggleCounty(countyElement);
 }
 
@@ -152,14 +200,9 @@ function prepareCounty(countyElement) {
   const countyName = countyElement.dataset.name || '未命名縣市';
 
   countyElement.setAttribute('tabindex', '0');
-  if (countyElement.dataset.code === '10005') {
-    countyElement.setAttribute('role', 'link');
-    countyElement.setAttribute('aria-label', countyName + '美食專題');
-  } else {
-    countyElement.setAttribute('role', 'button');
-    countyElement.setAttribute('aria-label', countyName);
-    countyElement.setAttribute('aria-pressed', 'false');
-  }
+  countyElement.setAttribute('role', 'button');
+  countyElement.setAttribute('aria-label', countyName);
+  countyElement.setAttribute('aria-pressed', 'false');
 
   countyElement.addEventListener('click', handleCountyClick);
   countyElement.addEventListener('keydown', handleCountyKeydown);

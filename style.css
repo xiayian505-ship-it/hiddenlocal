@@ -243,3 +243,43 @@ body {
     transition: none;
   }
 }
+
+/* 已有專題的縣市：浮起後才顯示的獨立進入箭頭。 */
+.map-container .county-enter-link {
+  cursor: pointer;
+  outline: none;
+}
+
+.map-container .county-enter-hit {
+  fill: transparent;
+  pointer-events: all;
+}
+
+.map-container .county-enter-circle {
+  fill: var(--page-background);
+  stroke: var(--ink-color);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  transition: fill 160ms ease;
+  pointer-events: none;
+}
+
+.map-container .county-enter-arrow {
+  fill: none;
+  stroke: var(--ink-color);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.map-container .county-enter-link:hover .county-enter-circle,
+.map-container .county-enter-link:focus-visible .county-enter-circle {
+  fill: var(--map-hover-fill);
+  stroke-width: 2.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-container .county-enter-circle { transition: none; }
+}
